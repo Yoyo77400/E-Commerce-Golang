@@ -82,3 +82,4 @@ curl -X POST localhost:8080/admin/users -H "Authorization: Bearer <TOKEN_ADMIN>"
 
 ## API
 
+Routes connectées : en-tête `Authorization: Bearer <token>`.
