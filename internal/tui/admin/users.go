@@ -80,6 +80,19 @@ func (m *Model) confirmUserCmd(user apiclient.User) tea.Cmd {
 	}
 }
 
+// Bascule le rôle : client -> admin, admin -> client
+func (m *Model) toggleRoleCmd(user apiclient.User) tea.Cmd {
+	role := roleAdmin
+	if user.Role == roleAdmin {
+		role = roleCustomer
+	}
+	api := m.api
+	return func() tea.Msg {
+		_, err := api.SetUserRole(context.Background(), user.ID, role)
+		return userActionMsg{info: user.Email + " a maintenant le rôle " + role + ".", err: err}
+	}
+}
+
 // Succès : on recharge la liste pour voir le changement. Erreur : on l'affiche sans recharger.
 func (m *Model) handleUserAction(msg userActionMsg) (tea.Model, tea.Cmd) {
 	if msg.err != nil {
@@ -103,9 +116,16 @@ func (m *Model) updateUsers(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.err, m.info = nil, ""
 		return m, nil
 	}
-	if isKey && key.String() == "c" && len(m.users) > 0 {
-		m.info = ""
-		return m, m.startLoading(m.confirmUserCmd(m.users[m.table.Cursor()]))
+	if isKey && len(m.users) > 0 {
+		user := m.users[m.table.Cursor()]
+		switch key.String() {
+		case "c":
+			m.info = ""
+			return m, m.startLoading(m.confirmUserCmd(user))
+		case "r":
+			m.info = ""
+			return m, m.startLoading(m.toggleRoleCmd(user))
+		}
 	}
 
 	var cmd tea.Cmd
@@ -121,5 +141,5 @@ func (m *Model) viewUsers() string {
 	s += m.table.View() + "\n"
 	s += fmt.Sprintf("%d utilisateur(s)\n", len(m.users))
 	s += m.renderMessages()
-	return s + helpStyle.Render("↑/↓ naviguer • c confirmer • échap menu")
+	return s + helpStyle.Render("↑/↓ naviguer • c confirmer • r changer de rôle • échap menu")
 }
