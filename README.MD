@@ -70,3 +70,4 @@ docker compose logs server | grep MAIL
 curl -X POST localhost:8080/auth/confirm -d '{"code":"<CODE>"}'
 curl -X POST localhost:8080/auth/login -d '{"email":"user@test.fr","password":"motdepasse"}'
 ```
+
