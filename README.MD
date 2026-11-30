@@ -21,3 +21,4 @@ cmd/
 internal/
   api/          handlers HTTP, authentification par jeton
   store/        requêtes PostgreSQL, schema.sql
+  auth/         hachage des mots de passe (PBKDF2)
