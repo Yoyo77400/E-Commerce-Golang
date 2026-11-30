@@ -89,3 +89,4 @@ Routes connectées : en-tête `Authorization: Bearer <token>`.
 | Public | `POST /auth/register`, `/auth/confirm`, `/auth/login`, `/auth/password/forgot`, `/auth/password/reset` |
 | Public | `GET /products`, `GET /products/{reference}` |
 | Connecté | `POST /auth/logout`, `GET /me`, `GET /orders` |
+| Connecté | `GET /cart`, `POST /cart/items`, `PATCH /cart/items/{reference}`, `DELETE /cart/items/{reference}`, `POST /cart/pay` |
