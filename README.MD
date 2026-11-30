@@ -27,3 +27,4 @@ internal/
   tui/client/   écrans client
   tui/admin/    écrans admin
 ```
+
