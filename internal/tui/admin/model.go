@@ -88,6 +88,8 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m.handleLogin(msg)
 	case usersResultMsg:
 		return m.handleUsers(msg)
+	case userActionMsg:
+		return m.handleUserAction(msg)
 	case logoutResultMsg:
 		m.user = apiclient.User{}
 		m.info = "Déconnecté."

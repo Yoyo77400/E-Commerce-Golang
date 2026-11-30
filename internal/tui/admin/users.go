@@ -66,15 +66,46 @@ func (m *Model) handleUsers(msg usersResultMsg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
+// Résultat d'une action sur un utilisateur (confirmer, changer de rôle, supprimer)
+type userActionMsg struct {
+	info string
+	err  error
+}
+
+func (m *Model) confirmUserCmd(user apiclient.User) tea.Cmd {
+	api := m.api
+	return func() tea.Msg {
+		_, err := api.ConfirmUser(context.Background(), user.ID)
+		return userActionMsg{info: user.Email + " est confirmé.", err: err}
+	}
+}
+
+// Succès : on recharge la liste pour voir le changement. Erreur : on l'affiche sans recharger.
+func (m *Model) handleUserAction(msg userActionMsg) (tea.Model, tea.Cmd) {
+	if msg.err != nil {
+		m.loading = false
+		m.err = msg.err
+		return m, nil
+	}
+	cmd := m.openUsers()
+	m.info = msg.info
+	return m, cmd
+}
+
 func (m *Model) updateUsers(msg tea.Msg) (tea.Model, tea.Cmd) {
 	if m.loading {
 		return m, nil
 	}
-	if key, ok := msg.(tea.KeyPressMsg); ok && key.String() == "esc" {
+	key, isKey := msg.(tea.KeyPressMsg)
+	if isKey && key.String() == "esc" {
 		m.screen = screenMenu
 		m.cursor = 0
 		m.err, m.info = nil, ""
 		return m, nil
+	}
+	if isKey && key.String() == "c" && len(m.users) > 0 {
+		m.info = ""
+		return m, m.startLoading(m.confirmUserCmd(m.users[m.table.Cursor()]))
 	}
 
 	var cmd tea.Cmd
@@ -90,5 +121,5 @@ func (m *Model) viewUsers() string {
 	s += m.table.View() + "\n"
 	s += fmt.Sprintf("%d utilisateur(s)\n", len(m.users))
 	s += m.renderMessages()
-	return s + helpStyle.Render("↑/↓ naviguer • échap menu")
+	return s + helpStyle.Render("↑/↓ naviguer • c confirmer • échap menu")
 }
