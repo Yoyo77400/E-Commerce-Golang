@@ -15,15 +15,17 @@ import (
 const (
 	screenForm = "form"
 	screenMenu  = "menu"
-	screenUsers = "users"
+	screenUsers    = "users"
+	screenProducts = "products"
 )
 
 const (
-	choiceUsers  = "Utilisateurs"
-	choiceLogout = "Se déconnecter"
+	choiceUsers    = "Utilisateurs"
+	choiceProducts = "Produits"
+	choiceLogout   = "Se déconnecter"
 )
 
-var menuChoices = []string{choiceUsers, choiceLogout}
+var menuChoices = []string{choiceUsers, choiceProducts, choiceLogout}
 
 type Model struct {
 	api    *apiclient.Client
@@ -45,6 +47,8 @@ type Model struct {
 
 	users []apiclient.User
 	table table.Model
+
+	products []apiclient.Product
 
 	user    apiclient.User
 	loading bool
@@ -93,6 +97,8 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m.handleUsers(msg)
 	case userActionMsg:
 		return m.handleUserAction(msg)
+	case productsResultMsg:
+		return m.handleProducts(msg)
 	case logoutResultMsg:
 		m.user = apiclient.User{}
 		m.info = "Déconnecté."
@@ -187,6 +193,8 @@ func (m *Model) updateMenu(msg tea.Msg) (tea.Model, tea.Cmd) {
 		switch menuChoices[m.cursor] {
 		case choiceUsers:
 			return m, m.openUsers()
+		case choiceProducts:
+			return m, m.openProducts()
 		case choiceLogout:
 			return m, m.logoutCmd()
 		}
