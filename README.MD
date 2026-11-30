@@ -115,3 +115,4 @@ Filtres de `GET /products` : `q`, `category`, `min_price`, `max_price`, `min_ttc
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Compte admin initial |
 | `API_URL` | URL de l'API pour les TUI et le serveur SSH |
 | `SSH_ADDR` | Adresse du serveur SSH (défaut `:2222`) |
+
