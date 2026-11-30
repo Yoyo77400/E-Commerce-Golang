@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"charm.land/bubbles/v2/spinner"
+	"charm.land/bubbles/v2/table"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/huh/v2"
 
@@ -13,12 +14,16 @@ import (
 // Écrans de l'application
 const (
 	screenForm = "form"
-	screenMenu = "menu"
+	screenMenu  = "menu"
+	screenUsers = "users"
 )
 
-const choiceLogout = "Se déconnecter"
+const (
+	choiceUsers  = "Utilisateurs"
+	choiceLogout = "Se déconnecter"
+)
 
-var menuChoices = []string{choiceLogout}
+var menuChoices = []string{choiceUsers, choiceLogout}
 
 type Model struct {
 	api    *apiclient.Client
@@ -35,6 +40,9 @@ type Model struct {
 	email    string
 	password string
 
+	users []apiclient.User
+	table table.Model
+
 	user    apiclient.User
 	loading bool
 	spinner spinner.Model
@@ -45,6 +53,7 @@ type Model struct {
 func New(api *apiclient.Client) *Model {
 	return &Model{
 		api:     api,
+		table:   newUserTable(),
 		spinner: spinner.New(spinner.WithSpinner(spinner.Dot), spinner.WithStyle(selectedStyle)),
 	}
 }
@@ -77,6 +86,8 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, cmd
 	case loginResultMsg:
 		return m.handleLogin(msg)
+	case usersResultMsg:
+		return m.handleUsers(msg)
 	case logoutResultMsg:
 		m.user = apiclient.User{}
 		m.info = "Déconnecté."
@@ -165,6 +176,8 @@ func (m *Model) updateMenu(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.cursor = moveCursor(m.cursor, 1, len(menuChoices))
 	case "enter":
 		switch menuChoices[m.cursor] {
+		case choiceUsers:
+			return m, m.openUsers()
 		case choiceLogout:
 			return m, m.logoutCmd()
 		}
