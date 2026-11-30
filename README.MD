@@ -77,3 +77,4 @@ Depuis la TUI admin (Utilisateurs), ou :
 
 ```bash
 curl -X POST localhost:8080/admin/users -H "Authorization: Bearer <TOKEN_ADMIN>" \
+  -d '{"email":"user2@test.fr","password":"motdepasse","role":"customer","confirmed":true}'
