@@ -100,3 +100,4 @@ Filtres de `GET /products` : `q`, `category`, `min_price`, `max_price`, `min_ttc
 
 - Mot de passe : 8 caractères minimum.
 - Durée de validité : session 24 h, code de confirmation 24 h, code de réinitialisation 30 min.
+- Panier : un seul ouvert par utilisateur, quantité de 1 à 100 par produit.
