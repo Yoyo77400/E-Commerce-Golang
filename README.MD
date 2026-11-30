@@ -14,3 +14,4 @@ Boutique en ligne en Go : une API REST, une interface terminal client et une int
 
 ```
 cmd/
+  server/       API HTTP (:8080)
