@@ -2,3 +2,6 @@
 .*.env
 
 /bin
+
+# Clé d'hôte générée par cmd/sshserver
+.ssh/

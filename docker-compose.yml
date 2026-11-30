@@ -56,5 +56,20 @@ services:
     depends_on:
       - server
 
+  # Accès SSH aux TUI : `ssh -p 2222 client@localhost` ou `ssh -p 2222 admin@localhost`
+  ssh:
+    build: .
+    command: ["sshserver"]
+    environment:
+      SSH_ADDR: ":2222"
+      API_URL: http://server:8080
+    ports:
+      - "2222:2222"
+    volumes:
+      - ssh-hostkey:/home/shop/.ssh
+    depends_on:
+      - server
+
 volumes:
   db-data:
+  ssh-hostkey:
