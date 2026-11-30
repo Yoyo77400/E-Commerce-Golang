@@ -92,3 +92,4 @@ Routes connectées : en-tête `Authorization: Bearer <token>`.
 | Connecté | `GET /cart`, `POST /cart/items`, `PATCH /cart/items/{reference}`, `DELETE /cart/items/{reference}`, `POST /cart/pay` |
 | Admin | `POST /admin/products`, `PUT /admin/products/{reference}`, `DELETE /admin/products/{reference}` |
 | Admin | `GET /admin/orders`, `PATCH /admin/orders/{reference}` |
+| Admin | `GET /admin/users`, `GET /admin/users/{id}`, `POST /admin/users`, `PATCH /admin/users/{id}`, `DELETE /admin/users/{id}`, `POST /admin/users/{id}/confirm` |
