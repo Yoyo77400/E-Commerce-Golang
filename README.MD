@@ -34,3 +34,4 @@ Flux : `TUI -> apiclient -> API -> store -> PostgreSQL`
 - Le schéma est appliqué au démarrage du serveur.
 - Les emails sont simulés dans les logs du serveur.
 
+## Lancer
