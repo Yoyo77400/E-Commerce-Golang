@@ -65,3 +65,4 @@ Créé au démarrage du serveur à partir de `ADMIN_EMAIL` (défaut `admin@esgi.
 Depuis la TUI client : Inscription, puis Confirmer le compte avec le code reçu, puis Connexion.
 
 ```bash
+curl -X POST localhost:8080/auth/register -d '{"email":"user@test.fr","password":"motdepasse"}'
