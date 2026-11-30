@@ -31,6 +31,7 @@ func newProductTable() table.Model {
 	return table.New(
 		table.WithColumns(columns),
 		table.WithHeight(productsTableHeight),
+		table.WithWidth(tableWidth(columns, styles)),
 		table.WithFocused(true),
 		table.WithStyles(styles),
 	)

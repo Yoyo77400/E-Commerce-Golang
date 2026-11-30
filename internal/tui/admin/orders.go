@@ -40,6 +40,7 @@ func newOrderTable() table.Model {
 	return table.New(
 		table.WithColumns(columns),
 		table.WithHeight(ordersTableHeight),
+		table.WithWidth(tableWidth(columns, styles)),
 		table.WithFocused(true),
 		table.WithStyles(styles),
 	)
