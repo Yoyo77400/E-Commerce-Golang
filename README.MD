@@ -113,3 +113,4 @@ Filtres de `GET /products` : `q`, `category`, `min_price`, `max_price`, `min_ttc
 | `DATABASE_URL` | Connexion du serveur à la base |
 | `HTTP_ADDR` | Adresse de l'API (défaut `:8080`) |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Compte admin initial |
+| `API_URL` | URL de l'API pour les TUI et le serveur SSH |
