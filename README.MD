@@ -20,3 +20,4 @@ cmd/
   sshserver/    TUI client et admin via SSH (:2222)
 internal/
   api/          handlers HTTP, authentification par jeton
+  store/        requêtes PostgreSQL, schema.sql
