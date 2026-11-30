@@ -99,3 +99,4 @@ Filtres de `GET /products` : `q`, `category`, `min_price`, `max_price`, `min_ttc
 ## Règles métier
 
 - Mot de passe : 8 caractères minimum.
+- Durée de validité : session 24 h, code de confirmation 24 h, code de réinitialisation 30 min.
