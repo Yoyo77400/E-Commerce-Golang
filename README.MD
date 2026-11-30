@@ -98,3 +98,4 @@ Filtres de `GET /products` : `q`, `category`, `min_price`, `max_price`, `min_ttc
 
 ## Règles métier
 
+- Mot de passe : 8 caractères minimum.
