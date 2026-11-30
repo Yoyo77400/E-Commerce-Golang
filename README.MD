@@ -3,3 +3,4 @@
 Boutique en ligne en Go : une API REST, une interface terminal client et une interface terminal admin, accessibles aussi en SSH.
 
 ## Stack
+
