@@ -34,25 +34,66 @@ Flux : `TUI -> apiclient -> API -> store -> PostgreSQL`
 - Le schéma est appliqué au démarrage du serveur.
 - Les emails sont simulés dans les logs du serveur.
 
-## Lancer
+## Installation
+
+### Prérequis
+
+- Docker et Docker Compose
+- Un client OpenSSH (inclus dans Windows 10+, macOS et Linux)
+- Go 1.27, seulement pour développer ou lancer les tests
+
+### 1. Variables d'environnement
 
 ```bash
 cp .env.exemple .env
+```
+
+Dans `.env`, définir au minimum `POSTGRES_PASSWORD` et `ADMIN_PASSWORD`. Le fichier n'est ni versionné ni copié dans les images (`.dockerignore`).
+
+### 2. Démarrer les services
+
+```bash
 docker compose up -d --build
 ```
 
-Définir `POSTGRES_PASSWORD` et `ADMIN_PASSWORD` dans `.env`. API sur `http://localhost:8080` (`GET /health`).
+Services lancés : `db` (PostgreSQL), `server` (API sur `http://localhost:8080`, `GET /health`) et `ssh` (TUI sur le port 2222).
+
+Après chaque `git pull` ou modification du code, relancer cette commande. `docker compose restart` garde l'ancienne image.
+
+### 3. Raccourcis SSH
+
+Ajouter cette ligne **en tête** de `~/.ssh/config`, en adaptant le chemin du dépôt :
+
+```
+Include "/chemin/vers/E-Commerce/ssh_config"
+```
+
+Sous Windows, le fichier est `C:\Users\<vous>\.ssh\config`, et le chemin s'écrit avec des `/`. Placé après un bloc `Host`, l'`Include` ne s'appliquerait qu'à ce bloc.
+
+### 4. Environnement de développement
+
+```bash
+go mod download
+```
+
+À relancer après un pull qui modifie `go.mod`. Si VS Code affiche `module lookup disabled by GOPROXY=off`, redémarrer gopls (`Go: Restart Language Server`).
 
 ## Interfaces
 
 ```bash
-docker compose run --rm client
-docker compose run --rm admin
-ssh -p 2222 client@localhost
-ssh -p 2222 admin@localhost
+ssh client_go
+ssh admin_go
 ```
 
-Sans Docker : `go run ./cmd/client -api http://localhost:8080` (idem `./cmd/admin`).
+Sans les raccourcis : `ssh -p 2222 client@localhost` (idem `admin@`). Autres façons de lancer les TUI :
+
+```bash
+docker compose run --rm client
+docker compose run --rm admin
+go run ./cmd/client -api http://localhost:8080   # idem ./cmd/admin
+```
+
+Si SSH affiche `REMOTE HOST IDENTIFICATION HAS CHANGED`, la clé d'hôte du serveur a été régénérée, par exemple après un `docker compose down -v`. Supprimer l'ancienne entrée avec `ssh-keygen -R "[localhost]:2222"`, puis se reconnecter.
 
 ## Comptes
 

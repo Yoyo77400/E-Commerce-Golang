@@ -1,0 +1,14 @@
+.git
+.gitignore
+.env
+.*.env
+.env.exemple
+.ssh
+.vscode
+.idea
+bin
+Dockerfile
+.dockerignore
+docker-compose.yml
+README.MD
+ssh_config
