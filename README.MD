@@ -96,3 +96,4 @@ Routes connectées : en-tête `Authorization: Bearer <token>`.
 
 Filtres de `GET /products` : `q`, `category`, `min_price`, `max_price`, `min_ttc`, `max_ttc` (en centimes).
 
+## Règles métier
