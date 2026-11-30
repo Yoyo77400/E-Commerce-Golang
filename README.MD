@@ -110,3 +110,4 @@ Filtres de `GET /products` : `q`, `category`, `min_price`, `max_price`, `min_ttc
 | Variable | Rôle |
 |---|---|
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | Base PostgreSQL |
+| `DATABASE_URL` | Connexion du serveur à la base |
