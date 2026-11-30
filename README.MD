@@ -74,3 +74,4 @@ curl -X POST localhost:8080/auth/login -d '{"email":"user@test.fr","password":"m
 ### Utilisateur créé par un admin
 
 Depuis la TUI admin (Utilisateurs), ou :
+
