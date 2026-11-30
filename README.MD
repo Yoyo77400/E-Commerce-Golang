@@ -37,3 +37,4 @@ Flux : `TUI -> apiclient -> API -> store -> PostgreSQL`
 ## Lancer
 
 ```bash
+cp .env.exemple .env
