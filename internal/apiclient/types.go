@@ -45,6 +45,15 @@ type Order struct {
 	TotalTTCCents int64      `json:"total_ttc_cents"`
 }
 
+// Corps de POST /admin/products et PUT /admin/products/{reference}
+type ProductInput struct {
+	Name        string `json:"name"`
+	Description string `json:"description"`
+	Category    string `json:"category"`
+	PriceCents  int64  `json:"price_cents"`
+	VATRateBP   int    `json:"vat_rate_bp"` // TVA en points de base : 2000 = 20 %
+}
+
 // Réponse de POST /auth/login (api/auth.go:134)
 type LoginResponse struct {
 	Token string `json:"token"`

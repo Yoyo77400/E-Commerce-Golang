@@ -262,3 +262,22 @@ func (c *Client) ConfirmUser(ctx context.Context, id int64) (User, error) {
 func (c *Client) DeleteUser(ctx context.Context, id int64) error {
 	return c.do(ctx, http.MethodDelete, fmt.Sprintf("/admin/users/%d", id), nil, nil)
 }
+
+// --- admin : produits (réservé au rôle admin) ---
+
+func (c *Client) CreateProduct(ctx context.Context, in ProductInput) (Product, error) {
+	var product Product
+	err := c.do(ctx, http.MethodPost, "/admin/products", in, &product)
+	return product, err
+}
+
+// Remplace tous les champs du produit (la référence ne change pas)
+func (c *Client) UpdateProduct(ctx context.Context, reference string, in ProductInput) (Product, error) {
+	var product Product
+	err := c.do(ctx, http.MethodPut, "/admin/products/"+reference, in, &product)
+	return product, err
+}
+
+func (c *Client) DeleteProduct(ctx context.Context, reference string) error {
+	return c.do(ctx, http.MethodDelete, "/admin/products/"+reference, nil, nil)
+}
