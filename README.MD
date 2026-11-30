@@ -103,3 +103,4 @@ Filtres de `GET /products` : `q`, `category`, `min_price`, `max_price`, `min_ttc
 - Panier : un seul ouvert par utilisateur, quantité de 1 à 100 par produit.
 - Paiement simulé : carte 16 chiffres, expiration `MM/AA`, CVC 3 chiffres.
 - Commande : `paid -> shipping -> delivered`, annulation depuis `paid` ou `shipping` avec motif obligatoire.
+- Un produit présent dans un panier ou une commande ne peut pas être supprimé.
