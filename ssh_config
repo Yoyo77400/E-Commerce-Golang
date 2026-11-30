@@ -1,0 +1,15 @@
+# TUI access through the `ssh` compose service.
+# Add at the top of ~/.ssh/config: Include "<repo path>/ssh_config"
+# Then: `ssh client_go` or `ssh admin_go`
+
+Host client_go
+    HostName localhost
+    Port 2222
+    User client
+    RequestTTY yes
+
+Host admin_go
+    HostName localhost
+    Port 2222
+    User admin
+    RequestTTY yes
