@@ -25,3 +25,4 @@ internal/
   money/        conversion euros / centimes et TVA
   apiclient/    client HTTP utilisé par les TUI
   tui/client/   écrans client
+  tui/admin/    écrans admin
