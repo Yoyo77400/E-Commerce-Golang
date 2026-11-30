@@ -62,3 +62,4 @@ Créé au démarrage du serveur à partir de `ADMIN_EMAIL` (défaut `admin@esgi.
 
 ### Utilisateur
 
+Depuis la TUI client : Inscription, puis Confirmer le compte avec le code reçu, puis Connexion.
