@@ -105,3 +105,4 @@ Filtres de `GET /products` : `q`, `category`, `min_price`, `max_price`, `min_ttc
 - Commande : `paid -> shipping -> delivered`, annulation depuis `paid` ou `shipping` avec motif obligatoire.
 - Un produit présent dans un panier ou une commande ne peut pas être supprimé.
 
+## Variables d'environnement
