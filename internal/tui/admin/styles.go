@@ -1,6 +1,9 @@
 package admin
 
-import "charm.land/lipgloss/v2"
+import (
+	"charm.land/bubbles/v2/table"
+	"charm.land/lipgloss/v2"
+)
 
 // Palette orange/ambre : distingue l'interface admin du client (violet)
 var (
@@ -11,3 +14,13 @@ var (
 	helpStyle     = lipgloss.NewStyle().Foreground(lipgloss.Color("#626262")).MarginTop(1)
 	appStyle      = lipgloss.NewStyle().Padding(1, 2)
 )
+
+// Largeur totale du tableau : colonnes + padding de chaque cellule.
+// Sans largeur, le viewport du tableau vaut 0 et aucune ligne ne s'affiche.
+func tableWidth(columns []table.Column, styles table.Styles) int {
+	width := 0
+	for _, column := range columns {
+		width += column.Width + styles.Cell.GetHorizontalFrameSize()
+	}
+	return width
+}
