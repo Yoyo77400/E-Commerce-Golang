@@ -106,3 +106,4 @@ Filtres de `GET /products` : `q`, `category`, `min_price`, `max_price`, `min_ttc
 - Un produit présent dans un panier ou une commande ne peut pas être supprimé.
 
 ## Variables d'environnement
+
