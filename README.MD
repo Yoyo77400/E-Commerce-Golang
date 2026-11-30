@@ -7,3 +7,4 @@ Boutique en ligne en Go : une API REST, une interface terminal client et une int
 - Go 1.27, routeur `net/http` standard
 - PostgreSQL 17 (driver `pgx`)
 - TUI : Bubble Tea, Bubbles, Huh, Lip Gloss
+- SSH : Wish
