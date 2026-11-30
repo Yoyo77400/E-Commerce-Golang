@@ -75,3 +75,4 @@ curl -X POST localhost:8080/auth/login -d '{"email":"user@test.fr","password":"m
 
 Depuis la TUI admin (Utilisateurs), ou :
 
+```bash
