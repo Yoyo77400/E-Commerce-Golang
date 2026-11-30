@@ -18,7 +18,7 @@ type orderResponse struct {
 
 // GET /orders : les commandes de l'utilisateur connecté.
 func (a *API) listOrders(w http.ResponseWriter, r *http.Request, user store.User) {
-	orders, err := a.store.ListUserOrders(r.Context(), user.ID)
+	orders, err := a.store.ListOrders(r.Context(), &user.ID)
 	if err != nil {
 		writeInternalError(w, err)
 		return
