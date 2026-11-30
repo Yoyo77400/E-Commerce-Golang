@@ -14,6 +14,7 @@ func TestParseEuros(t *testing.T) {
 		{"point", "19.99", 1999, false},
 		{"entier", "20", 2000, false},
 		{"espaces", "  5,5 ", 550, false},
+		{"format affiché", "19,99 €", 1999, false},
 		{"arrondi au centime", "0,105", 11, false},
 		{"négatif", "-3", 0, true},
 		{"texte", "abc", 0, true},
@@ -60,6 +61,28 @@ func TestFormatVAT(t *testing.T) {
 	for _, tt := range tests {
 		if got := FormatVAT(tt.basisPoints); got != tt.want {
 			t.Errorf("FormatVAT(%d) = %q ; attendu %q", tt.basisPoints, got, tt.want)
+		}
+	}
+}
+
+func TestParseVAT(t *testing.T) {
+	tests := []struct {
+		input   string
+		want    int
+		wantErr bool
+	}{
+		{"20", 2000, false},
+		{"5,5", 550, false},
+		{"2.1", 210, false},
+		{"5.5 %", 550, false},
+		{"", 0, false},
+		{"-5", 0, true},
+		{"vingt", 0, true},
+	}
+	for _, tt := range tests {
+		got, err := ParseVAT(tt.input)
+		if (err != nil) != tt.wantErr || got != tt.want {
+			t.Errorf("ParseVAT(%q) = %d, %v ; attendu %d (erreur : %v)", tt.input, got, err, tt.want, tt.wantErr)
 		}
 	}
 }

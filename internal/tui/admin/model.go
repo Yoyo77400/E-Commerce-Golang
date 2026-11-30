@@ -13,8 +13,8 @@ import (
 
 // Écrans de l'application
 const (
-	screenForm = "form"
-	screenMenu  = "menu"
+	screenForm     = "form"
+	screenMenu     = "menu"
 	screenUsers    = "users"
 	screenProducts = "products"
 )
@@ -39,17 +39,18 @@ type Model struct {
 	submit    func() tea.Cmd
 
 	// Valeurs saisies dans les formulaires (huh écrit directement dedans)
-	email    string
+	email         string
 	password      string
 	role          string
 	confirmed     bool
 	confirmDelete bool
 
-	users []apiclient.User
+	users     []apiclient.User
 	userTable table.Model
 
-	products     []apiclient.Product
-	productTable table.Model
+	products      []apiclient.Product
+	productTable  table.Model
+	productInputs productInputs
 
 	user    apiclient.User
 	loading bool
@@ -60,10 +61,10 @@ type Model struct {
 
 func New(api *apiclient.Client) *Model {
 	return &Model{
-		api:     api,
+		api:          api,
 		userTable:    newUserTable(),
 		productTable: newProductTable(),
-		spinner: spinner.New(spinner.WithSpinner(spinner.Dot), spinner.WithStyle(selectedStyle)),
+		spinner:      spinner.New(spinner.WithSpinner(spinner.Dot), spinner.WithStyle(selectedStyle)),
 	}
 }
 
@@ -101,6 +102,8 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m.handleUserAction(msg)
 	case productsResultMsg:
 		return m.handleProducts(msg)
+	case productActionMsg:
+		return m.handleProductAction(msg)
 	case logoutResultMsg:
 		m.user = apiclient.User{}
 		m.info = "Déconnecté."
@@ -114,6 +117,8 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m.updateMenu(msg)
 	case screenUsers:
 		return m.updateUsers(msg)
+	case screenProducts:
+		return m.updateProducts(msg)
 	}
 	return m, nil
 }
@@ -127,6 +132,8 @@ func (m *Model) View() tea.View {
 		content = m.viewMenu()
 	case screenUsers:
 		content = m.viewUsers()
+	case screenProducts:
+		content = m.viewProducts()
 	}
 
 	view := tea.NewView(appStyle.Render(content))
