@@ -87,3 +87,4 @@ Routes connectées : en-tête `Authorization: Bearer <token>`.
 | Accès | Routes |
 |---|---|
 | Public | `POST /auth/register`, `/auth/confirm`, `/auth/login`, `/auth/password/forgot`, `/auth/password/reset` |
+| Public | `GET /products`, `GET /products/{reference}` |
