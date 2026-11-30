@@ -18,3 +18,4 @@ cmd/
   client/       TUI client
   admin/        TUI admin
   sshserver/    TUI client et admin via SSH (:2222)
+internal/
