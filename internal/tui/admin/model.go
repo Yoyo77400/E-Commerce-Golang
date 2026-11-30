@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"charm.land/bubbles/v2/spinner"
+	"charm.land/bubbles/v2/table"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/huh/v2"
 
@@ -12,13 +13,21 @@ import (
 
 // Écrans de l'application
 const (
-	screenForm = "form"
-	screenMenu = "menu"
+	screenForm     = "form"
+	screenMenu     = "menu"
+	screenUsers    = "users"
+	screenProducts = "products"
+	screenOrders   = "orders"
 )
 
-const choiceLogout = "Se déconnecter"
+const (
+	choiceUsers    = "Utilisateurs"
+	choiceProducts = "Produits"
+	choiceOrders   = "Commandes"
+	choiceLogout   = "Se déconnecter"
+)
 
-var menuChoices = []string{choiceLogout}
+var menuChoices = []string{choiceUsers, choiceProducts, choiceOrders, choiceLogout}
 
 type Model struct {
 	api    *apiclient.Client
@@ -32,8 +41,22 @@ type Model struct {
 	submit    func() tea.Cmd
 
 	// Valeurs saisies dans les formulaires (huh écrit directement dedans)
-	email    string
-	password string
+	email         string
+	password      string
+	role          string
+	confirmed     bool
+	confirmDelete bool
+
+	users     []apiclient.User
+	userTable table.Model
+
+	products      []apiclient.Product
+	productTable  table.Model
+	productInputs productInputs
+
+	orders       []apiclient.Order
+	orderTable   table.Model
+	cancelReason string
 
 	user    apiclient.User
 	loading bool
@@ -44,8 +67,11 @@ type Model struct {
 
 func New(api *apiclient.Client) *Model {
 	return &Model{
-		api:     api,
-		spinner: spinner.New(spinner.WithSpinner(spinner.Dot), spinner.WithStyle(selectedStyle)),
+		api:          api,
+		userTable:    newUserTable(),
+		productTable: newProductTable(),
+		orderTable:   newOrderTable(),
+		spinner:      spinner.New(spinner.WithSpinner(spinner.Dot), spinner.WithStyle(selectedStyle)),
 	}
 }
 
@@ -77,6 +103,18 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, cmd
 	case loginResultMsg:
 		return m.handleLogin(msg)
+	case usersResultMsg:
+		return m.handleUsers(msg)
+	case userActionMsg:
+		return m.handleUserAction(msg)
+	case productsResultMsg:
+		return m.handleProducts(msg)
+	case productActionMsg:
+		return m.handleProductAction(msg)
+	case ordersResultMsg:
+		return m.handleOrders(msg)
+	case orderActionMsg:
+		return m.handleOrderAction(msg)
 	case logoutResultMsg:
 		m.user = apiclient.User{}
 		m.info = "Déconnecté."
@@ -88,6 +126,12 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m.updateForm(msg)
 	case screenMenu:
 		return m.updateMenu(msg)
+	case screenUsers:
+		return m.updateUsers(msg)
+	case screenProducts:
+		return m.updateProducts(msg)
+	case screenOrders:
+		return m.updateOrders(msg)
 	}
 	return m, nil
 }
@@ -99,6 +143,12 @@ func (m *Model) View() tea.View {
 		content = m.viewForm()
 	case screenMenu:
 		content = m.viewMenu()
+	case screenUsers:
+		content = m.viewUsers()
+	case screenProducts:
+		content = m.viewProducts()
+	case screenOrders:
+		content = m.viewOrders()
 	}
 
 	view := tea.NewView(appStyle.Render(content))
@@ -165,6 +215,12 @@ func (m *Model) updateMenu(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.cursor = moveCursor(m.cursor, 1, len(menuChoices))
 	case "enter":
 		switch menuChoices[m.cursor] {
+		case choiceUsers:
+			return m, m.openUsers()
+		case choiceProducts:
+			return m, m.openProducts()
+		case choiceOrders:
+			return m, m.openOrders()
 		case choiceLogout:
 			return m, m.logoutCmd()
 		}

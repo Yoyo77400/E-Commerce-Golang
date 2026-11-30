@@ -16,6 +16,7 @@ var schema string
 var (
 	ErrNotFound = errors.New("Not found")
 	ErrConflict = errors.New("Already exists")
+	ErrInUse    = errors.New("Still in use")
 )
 
 type Store struct {

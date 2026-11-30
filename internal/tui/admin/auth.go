@@ -11,7 +11,10 @@ import (
 )
 
 // Même valeur que le serveur (api/users.go)
-const roleAdmin = "admin"
+const (
+	roleAdmin    = "admin"
+	roleCustomer = "customer"
+)
 
 var errNotAdmin = errors.New("accès réservé aux administrateurs")
 

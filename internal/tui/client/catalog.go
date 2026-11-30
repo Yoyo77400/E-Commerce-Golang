@@ -2,10 +2,7 @@ package client
 
 import (
 	"context"
-	"errors"
 	"fmt"
-	"math"
-	"strconv"
 	"strings"
 
 	"charm.land/bubbles/v2/table"
@@ -14,12 +11,11 @@ import (
 	"charm.land/lipgloss/v2"
 
 	"github.com/yoyo77400/E-Commerce-Golang/internal/apiclient"
+	"github.com/yoyo77400/E-Commerce-Golang/internal/money"
 )
 
 const (
-	centsPerEuro          = 100
-	basisPointsPerPercent = 100
-	tableHeight           = 10
+	tableHeight = 10
 )
 
 // Filtres tels que saisis dans le formulaire. Les prix sont en euros ("19,99") ; vide = ignoré.
@@ -61,7 +57,7 @@ func (m *Model) openFilters() tea.Cmd {
 func euroField(title string, value *string) huh.Field {
 	return huh.NewInput().Title(title).Value(value).
 		Validate(func(s string) error {
-			_, err := parseEuros(s)
+			_, err := money.ParseEuros(s)
 			return err
 		})
 }
@@ -87,7 +83,7 @@ func (m *Model) handleProducts(msg productsResultMsg) (tea.Model, tea.Cmd) {
 	rows := []table.Row{}
 	for _, p := range m.products {
 		rows = append(rows, table.Row{
-			p.Reference, p.Name, p.Category, formatEuros(p.PriceCents), formatEuros(p.PriceTTCCents),
+			p.Reference, p.Name, p.Category, money.FormatEuros(p.PriceCents), money.FormatEuros(p.PriceTTCCents),
 		})
 	}
 	m.table.SetRows(rows)
@@ -201,9 +197,9 @@ func (m *Model) viewProduct() string {
 	if p.Description != "" {
 		details += "\n" + p.Description + "\n"
 	}
-	details += fmt.Sprintf("\nPrix HT   : %s\n", formatEuros(p.PriceCents))
-	details += fmt.Sprintf("TVA       : %s\n", formatVAT(p.VATRateBP))
-	details += selectedStyle.Render("Prix TTC  : "+formatEuros(p.PriceTTCCents)) + "\n"
+	details += fmt.Sprintf("\nPrix HT   : %s\n", money.FormatEuros(p.PriceCents))
+	details += fmt.Sprintf("TVA       : %s\n", money.FormatVAT(p.VATRateBP))
+	details += selectedStyle.Render("Prix TTC  : "+money.FormatEuros(p.PriceTTCCents)) + "\n"
 	details += helpStyle.Render("Livraison gratuite")
 
 	s := boxStyle.Render(details) + "\n"
@@ -216,39 +212,16 @@ func (m *Model) viewProduct() string {
 
 // ---------- Conversions ----------
 
-// "19,99" ou "19.99" -> 1999 centimes. Une saisie vide vaut 0.
-func parseEuros(s string) (int64, error) {
-	s = strings.TrimSpace(strings.ReplaceAll(s, ",", "."))
-	if s == "" {
-		return 0, nil
-	}
-	value, err := strconv.ParseFloat(s, 64)
-	if err != nil || value < 0 {
-		return 0, errors.New("montant invalide (exemple : 19,99)")
-	}
-	return int64(math.Round(value * centsPerEuro)), nil
-}
-
 // Prix de filtre : nil si la saisie est vide, pour distinguer "ignoré" de 0 €.
 func optionalEuros(s string) (*int64, error) {
 	if strings.TrimSpace(s) == "" {
 		return nil, nil
 	}
-	cents, err := parseEuros(s)
+	cents, err := money.ParseEuros(s)
 	if err != nil {
 		return nil, err
 	}
 	return &cents, nil
-}
-
-// 1999 -> "19,99 €"
-func formatEuros(cents int64) string {
-	return fmt.Sprintf("%d,%02d €", cents/centsPerEuro, cents%centsPerEuro)
-}
-
-// TVA en points de base : 2000 -> "20 %", 550 -> "5.5 %"
-func formatVAT(basisPoints int) string {
-	return fmt.Sprintf("%g %%", float64(basisPoints)/basisPointsPerPercent)
 }
 
 func (s searchInputs) toFilter() (apiclient.ProductFilter, error) {

@@ -145,3 +145,47 @@ func (s *Store) CreateProduct(ctx context.Context, in ProductInput) (Product, er
 	}
 	return Product{}, errors.New("create product: could not generate a unique reference")
 }
+
+// Remplace tous les champs modifiables d'un produit (la référence ne change pas).
+func (s *Store) UpdateProduct(ctx context.Context, reference string, in ProductInput) (Product, error) {
+	var p Product
+	err := s.db.QueryRowContext(ctx,
+		`UPDATE products SET name = $2, description = $3, category = $4, price_cents = $5, vat_rate_bp = $6
+		WHERE reference = $1
+		RETURNING reference, name, description, category, price_cents, vat_rate_bp, price_ttc_cents, created_at`,
+		reference, in.Name, in.Description, in.Category, in.PriceCents, in.VATRateBP,
+	).Scan(&p.Reference, &p.Name, &p.Description, &p.Category,
+		&p.PriceCents, &p.VATRateBP, &p.PriceTTCCents, &p.CreatedAt)
+	if errors.Is(err, sql.ErrNoRows) {
+		return Product{}, ErrNotFound
+	}
+	if err != nil {
+		return Product{}, fmt.Errorf("update product %s: %w", reference, err)
+	}
+	return p, nil
+}
+
+// Supprime un produit. Refuse (ErrInUse) s'il est dans un panier ou une commande :
+// on ne doit pas casser l'historique des commandes.
+func (s *Store) DeleteProduct(ctx context.Context, reference string) error {
+	product, err := s.GetProduct(ctx, reference)
+	if err != nil {
+		return err
+	}
+	var used bool
+	err = s.db.QueryRowContext(ctx,
+		`SELECT EXISTS (SELECT 1 FROM cart_items ci JOIN products p ON p.id = ci.product_id WHERE p.reference = $1)
+		     OR EXISTS (SELECT 1 FROM order_items oi JOIN products p ON p.id = oi.product_id WHERE p.reference = $1)`,
+		product.Reference,
+	).Scan(&used)
+	if err != nil {
+		return fmt.Errorf("delete product %s: %w", reference, err)
+	}
+	if used {
+		return ErrInUse
+	}
+	if _, err := s.db.ExecContext(ctx, "DELETE FROM products WHERE reference = $1", reference); err != nil {
+		return fmt.Errorf("delete product %s: %w", reference, err)
+	}
+	return nil
+}

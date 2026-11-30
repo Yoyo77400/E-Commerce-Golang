@@ -69,11 +69,12 @@ func (a *API) getProduct(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, product)
 }
 
-// POST /admin/products {"name", "description", "category", "price_cents", "vat_rate_bp"}
-func (a *API) createProduct(w http.ResponseWriter, r *http.Request, _ store.User) {
+// Lit et valide le corps {"name", "description", "category", "price_cents", "vat_rate_bp"},
+// commun à la création et à la modification. Répond 400 (ok = false) s'il est invalide.
+func readProductInput(w http.ResponseWriter, r *http.Request) (store.ProductInput, bool) {
 	var in store.ProductInput
 	if !readJSON(w, r, &in) {
-		return
+		return in, false
 	}
 	in.Name = strings.TrimSpace(in.Name)
 	in.Description = strings.TrimSpace(in.Description)
@@ -81,22 +82,63 @@ func (a *API) createProduct(w http.ResponseWriter, r *http.Request, _ store.User
 
 	if in.Name == "" || in.Category == "" {
 		writeError(w, http.StatusBadRequest, "name and category are required")
-		return
+		return in, false
 	}
 	if in.PriceCents < 0 || in.VATRateBP < 0 {
 		writeError(w, http.StatusBadRequest, "price_cents and vat_rate_bp must be positive")
-		return
+		return in, false
 	}
 	if in.PriceCents > store.MaxPriceCents || in.VATRateBP > store.MaxVATRateBP {
 		writeError(w, http.StatusBadRequest,
 			fmt.Sprintf("price_cents must not exceed %d and vat_rate_bp %d", store.MaxPriceCents, store.MaxVATRateBP))
+		return in, false
+	}
+	return in, true
+}
+
+// POST /admin/products
+func (a *API) createProduct(w http.ResponseWriter, r *http.Request, _ store.User) {
+	in, ok := readProductInput(w, r)
+	if !ok {
 		return
 	}
-
 	product, err := a.store.CreateProduct(r.Context(), in)
 	if err != nil {
 		writeInternalError(w, err)
 		return
 	}
 	writeJSON(w, http.StatusCreated, product)
+}
+
+// PUT /admin/products/{reference} : même corps que la création, remplace tous les champs
+func (a *API) updateProduct(w http.ResponseWriter, r *http.Request, _ store.User) {
+	in, ok := readProductInput(w, r)
+	if !ok {
+		return
+	}
+	product, err := a.store.UpdateProduct(r.Context(), r.PathValue("reference"), in)
+	if errors.Is(err, store.ErrNotFound) {
+		writeError(w, http.StatusNotFound, "product not found")
+		return
+	}
+	if err != nil {
+		writeInternalError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, product)
+}
+
+// DELETE /admin/products/{reference} : 409 si le produit est dans un panier ou une commande
+func (a *API) deleteProduct(w http.ResponseWriter, r *http.Request, _ store.User) {
+	err := a.store.DeleteProduct(r.Context(), r.PathValue("reference"))
+	switch {
+	case errors.Is(err, store.ErrNotFound):
+		writeError(w, http.StatusNotFound, "product not found")
+	case errors.Is(err, store.ErrInUse):
+		writeError(w, http.StatusConflict, "product is used in a cart or an order")
+	case err != nil:
+		writeInternalError(w, err)
+	default:
+		writeJSON(w, http.StatusOK, map[string]string{"status": "product deleted"})
+	}
 }

@@ -7,6 +7,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 
 	"github.com/yoyo77400/E-Commerce-Golang/internal/apiclient"
+	"github.com/yoyo77400/E-Commerce-Golang/internal/money"
 )
 
 const dateLayout = "02/01/2006"
@@ -77,7 +78,7 @@ func (m *Model) viewOrders() string {
 	}
 	for i, o := range m.orders {
 		line := fmt.Sprintf("%s  %s  %-22s %12s",
-			o.Reference, o.CreatedAt.Local().Format(dateLayout), statusLabels[o.Status], formatEuros(o.TotalTTCCents))
+			o.Reference, o.CreatedAt.Local().Format(dateLayout), statusLabels[o.Status], money.FormatEuros(o.TotalTTCCents))
 		if i == m.cursor {
 			s += selectedStyle.Render("> "+line) + "\n"
 		} else {
@@ -96,7 +97,7 @@ func orderDetails(o apiclient.Order) string {
 	for _, item := range o.Items {
 		s += formatItemLine(item) + "\n"
 	}
-	s += selectedStyle.Render("Total TTC : " + formatEuros(o.TotalTTCCents))
+	s += selectedStyle.Render("Total TTC : " + money.FormatEuros(o.TotalTTCCents))
 	if o.Status == "cancelled" && o.CancelReason != nil {
 		s += "\n" + errorStyle.Render("Motif d'annulation : "+*o.CancelReason)
 	}
