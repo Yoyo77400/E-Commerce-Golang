@@ -29,3 +29,4 @@ internal/
 ```
 
 Flux : `TUI -> apiclient -> API -> store -> PostgreSQL`
+
