@@ -14,6 +14,30 @@ var (
 	cvcPattern        = regexp.MustCompile(`^[0-9]{3}$`)
 )
 
+// Statuts d'une commande (même liste que le CHECK de schema.sql)
+const (
+	OrderPaid      = "paid"
+	OrderShipping  = "shipping"
+	OrderDelivered = "delivered"
+	OrderCancelled = "cancelled"
+)
+
+// Changements de statut autorisés pour l'admin.
+// delivered et cancelled n'ont pas d'entrée : ce sont des statuts définitifs.
+var orderTransitions = map[string][]string{
+	OrderPaid:     {OrderShipping, OrderCancelled},
+	OrderShipping: {OrderDelivered, OrderCancelled},
+}
+
+func canChangeOrderStatus(from, to string) bool {
+	for _, allowed := range orderTransitions[from] {
+		if allowed == to {
+			return true
+		}
+	}
+	return false
+}
+
 type Order struct {
 	Reference     string     `json:"reference"`
 	Status        string     `json:"status"`
@@ -161,4 +185,47 @@ func (s *Store) ListOrders(ctx context.Context, userID *int64) ([]Order, error) 
 		return nil, fmt.Errorf("list orders: %w", err)
 	}
 	return orders, nil
+}
+
+// Renvoyée quand la transition demandée n'est pas dans orderTransitions
+var ErrInvalidStatusChange = errors.New("cannot change order status")
+
+// Change le statut d'une commande si la transition est autorisée.
+// cancelReason n'est enregistré que pour une annulation (ignoré sinon).
+func (s *Store) UpdateOrderStatus(ctx context.Context, reference, status, cancelReason string) error {
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("begin status update: %w", err)
+	}
+	defer tx.Rollback()
+
+	// FOR UPDATE : deux admins ne peuvent pas changer le statut de la même commande en même temps.
+	var current string
+	err = tx.QueryRowContext(ctx,
+		`SELECT status FROM orders WHERE reference = $1 FOR UPDATE`, reference,
+	).Scan(&current)
+	if errors.Is(err, sql.ErrNoRows) {
+		return ErrNotFound
+	}
+	if err != nil {
+		return fmt.Errorf("lock order %s: %w", reference, err)
+	}
+	if !canChangeOrderStatus(current, status) {
+		return fmt.Errorf("%w from %s to %s", ErrInvalidStatusChange, current, status)
+	}
+
+	var reason *string // NULL en base, sauf pour une annulation
+	if status == OrderCancelled {
+		reason = &cancelReason
+	}
+	if _, err := tx.ExecContext(ctx,
+		`UPDATE orders SET status = $2, cancel_reason = $3 WHERE reference = $1`,
+		reference, status, reason,
+	); err != nil {
+		return fmt.Errorf("update order %s: %w", reference, err)
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("commit status update: %w", err)
+	}
+	return nil
 }
