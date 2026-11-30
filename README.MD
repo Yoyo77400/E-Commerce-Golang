@@ -50,3 +50,4 @@ docker compose run --rm client
 docker compose run --rm admin
 ssh -p 2222 client@localhost
 ssh -p 2222 admin@localhost
+```
