@@ -65,3 +65,30 @@ func (m *Model) handleUsers(msg usersResultMsg) (tea.Model, tea.Cmd) {
 	m.table.SetRows(rows)
 	return m, nil
 }
+
+func (m *Model) updateUsers(msg tea.Msg) (tea.Model, tea.Cmd) {
+	if m.loading {
+		return m, nil
+	}
+	if key, ok := msg.(tea.KeyPressMsg); ok && key.String() == "esc" {
+		m.screen = screenMenu
+		m.cursor = 0
+		m.err, m.info = nil, ""
+		return m, nil
+	}
+
+	var cmd tea.Cmd
+	m.table, cmd = m.table.Update(msg)
+	return m, cmd
+}
+
+func (m *Model) viewUsers() string {
+	s := titleStyle.Render("Utilisateurs") + "\n"
+	if m.loading {
+		return s + m.spinner.View() + " Chargement…"
+	}
+	s += m.table.View() + "\n"
+	s += fmt.Sprintf("%d utilisateur(s)\n", len(m.users))
+	s += m.renderMessages()
+	return s + helpStyle.Render("↑/↓ naviguer • échap menu")
+}

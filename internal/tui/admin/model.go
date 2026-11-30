@@ -99,6 +99,8 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m.updateForm(msg)
 	case screenMenu:
 		return m.updateMenu(msg)
+	case screenUsers:
+		return m.updateUsers(msg)
 	}
 	return m, nil
 }
@@ -110,6 +112,8 @@ func (m *Model) View() tea.View {
 		content = m.viewForm()
 	case screenMenu:
 		content = m.viewMenu()
+	case screenUsers:
+		content = m.viewUsers()
 	}
 
 	view := tea.NewView(appStyle.Render(content))
