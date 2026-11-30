@@ -28,3 +28,4 @@ internal/
   tui/admin/    écrans admin
 ```
 
+Flux : `TUI -> apiclient -> API -> store -> PostgreSQL`
