@@ -43,6 +43,8 @@ func Register(mux *http.ServeMux, st *store.Store) {
 
 	// Administration (admin connecté)
 	mux.HandleFunc("POST /admin/products", a.requireAdmin(a.createProduct))
+	mux.HandleFunc("PUT /admin/products/{reference}", a.requireAdmin(a.updateProduct))
+	mux.HandleFunc("DELETE /admin/products/{reference}", a.requireAdmin(a.deleteProduct))
 	mux.HandleFunc("GET /admin/users", a.requireAdmin(a.listUsers))
 	mux.HandleFunc("GET /admin/users/{id}", a.requireAdmin(a.getUser))
 	mux.HandleFunc("POST /admin/users", a.requireAdmin(a.createUser))
