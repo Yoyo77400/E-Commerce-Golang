@@ -44,3 +44,4 @@ docker compose up -d --build
 Définir `POSTGRES_PASSWORD` et `ADMIN_PASSWORD` dans `.env`. API sur `http://localhost:8080` (`GET /health`).
 
 ## Interfaces
+
