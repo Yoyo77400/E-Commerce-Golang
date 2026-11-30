@@ -6,6 +6,7 @@ import (
 
 	"charm.land/bubbles/v2/table"
 	tea "charm.land/bubbletea/v2"
+	"charm.land/huh/v2"
 	"charm.land/lipgloss/v2"
 
 	"github.com/yoyo77400/E-Commerce-Golang/internal/apiclient"
@@ -93,11 +94,37 @@ func (m *Model) toggleRoleCmd(user apiclient.User) tea.Cmd {
 	}
 }
 
+// La suppression passe par un formulaire de confirmation (oui / non)
+func (m *Model) openDeleteUser(user apiclient.User) tea.Cmd {
+	m.confirmDelete = false
+	submit := func() tea.Cmd { return m.deleteUserCmd(user) }
+	return m.openForm("Supprimer un utilisateur", screenUsers, submit,
+		huh.NewConfirm().
+			Title("Supprimer "+user.Email+" ?").
+			Description("Cette action est définitive.").
+			Affirmative("Supprimer").
+			Negative("Annuler").
+			Value(&m.confirmDelete),
+	)
+}
+
+func (m *Model) deleteUserCmd(user apiclient.User) tea.Cmd {
+	api, confirmed := m.api, m.confirmDelete
+	return func() tea.Msg {
+		if !confirmed {
+			return userActionMsg{info: "Suppression annulée."}
+		}
+		err := api.DeleteUser(context.Background(), user.ID)
+		return userActionMsg{info: user.Email + " a été supprimé.", err: err}
+	}
+}
+
 // Succès : on recharge la liste pour voir le changement. Erreur : on l'affiche sans recharger.
 func (m *Model) handleUserAction(msg userActionMsg) (tea.Model, tea.Cmd) {
 	if msg.err != nil {
 		m.loading = false
 		m.err = msg.err
+		m.screen = screenUsers // au cas où l'action venait du formulaire de suppression
 		return m, nil
 	}
 	cmd := m.openUsers()
@@ -125,6 +152,9 @@ func (m *Model) updateUsers(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case "r":
 			m.info = ""
 			return m, m.startLoading(m.toggleRoleCmd(user))
+		case "d", "delete":
+			m.info = ""
+			return m, m.openDeleteUser(user)
 		}
 	}
 
@@ -141,5 +171,5 @@ func (m *Model) viewUsers() string {
 	s += m.table.View() + "\n"
 	s += fmt.Sprintf("%d utilisateur(s)\n", len(m.users))
 	s += m.renderMessages()
-	return s + helpStyle.Render("↑/↓ naviguer • c confirmer • r changer de rôle • échap menu")
+	return s + helpStyle.Render("↑/↓ naviguer • c confirmer • r changer de rôle • d supprimer • échap menu")
 }

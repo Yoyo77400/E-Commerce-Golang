@@ -38,7 +38,8 @@ type Model struct {
 
 	// Valeurs saisies dans les formulaires (huh écrit directement dedans)
 	email    string
-	password string
+	password      string
+	confirmDelete bool
 
 	users []apiclient.User
 	table table.Model
