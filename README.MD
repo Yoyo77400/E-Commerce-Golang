@@ -30,3 +30,4 @@ internal/
 
 Flux : `TUI -> apiclient -> API -> store -> PostgreSQL`
 
+- Prix en centimes, TVA en points de base (2000 = 20 %).
