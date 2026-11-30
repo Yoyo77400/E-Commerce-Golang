@@ -40,3 +40,4 @@ Flux : `TUI -> apiclient -> API -> store -> PostgreSQL`
 cp .env.exemple .env
 docker compose up -d --build
 ```
+
