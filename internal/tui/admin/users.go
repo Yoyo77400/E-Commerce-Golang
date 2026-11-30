@@ -2,6 +2,7 @@ package admin
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"charm.land/bubbles/v2/table"
@@ -94,6 +95,34 @@ func (m *Model) toggleRoleCmd(user apiclient.User) tea.Cmd {
 	}
 }
 
+// Même règle que le serveur (api/users.go)
+const minPasswordLength = 8
+
+func (m *Model) openCreateUser() tea.Cmd {
+	m.email, m.password, m.role, m.confirmed = "", "", roleCustomer, true
+	return m.openForm("Nouvel utilisateur", screenUsers, m.createUserCmd,
+		huh.NewInput().Title("Email").Value(&m.email).Validate(huh.ValidateNotEmpty()),
+		huh.NewInput().Title("Mot de passe").EchoMode(huh.EchoModePassword).Value(&m.password).
+			Validate(func(s string) error {
+				if len(s) < minPasswordLength {
+					return errors.New("8 caractères minimum")
+				}
+				return nil
+			}),
+		huh.NewSelect[string]().Title("Rôle").Value(&m.role).
+			Options(huh.NewOption("Client", roleCustomer), huh.NewOption("Admin", roleAdmin)),
+		huh.NewConfirm().Title("Compte déjà confirmé ?").Value(&m.confirmed),
+	)
+}
+
+func (m *Model) createUserCmd() tea.Cmd {
+	api, email, password, role, confirmed := m.api, m.email, m.password, m.role, m.confirmed
+	return func() tea.Msg {
+		_, err := api.CreateUser(context.Background(), email, password, role, confirmed)
+		return userActionMsg{info: email + " a été créé.", err: err}
+	}
+}
+
 // La suppression passe par un formulaire de confirmation (oui / non)
 func (m *Model) openDeleteUser(user apiclient.User) tea.Cmd {
 	m.confirmDelete = false
@@ -143,6 +172,10 @@ func (m *Model) updateUsers(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.err, m.info = nil, ""
 		return m, nil
 	}
+	if isKey && key.String() == "n" {
+		m.info = ""
+		return m, m.openCreateUser()
+	}
 	if isKey && len(m.users) > 0 {
 		user := m.users[m.table.Cursor()]
 		switch key.String() {
@@ -171,5 +204,5 @@ func (m *Model) viewUsers() string {
 	s += m.table.View() + "\n"
 	s += fmt.Sprintf("%d utilisateur(s)\n", len(m.users))
 	s += m.renderMessages()
-	return s + helpStyle.Render("↑/↓ naviguer • c confirmer • r changer de rôle • d supprimer • échap menu")
+	return s + helpStyle.Render("↑/↓ naviguer • n nouveau • c confirmer • r changer de rôle • d supprimer • échap menu")
 }
