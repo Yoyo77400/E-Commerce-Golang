@@ -229,3 +229,36 @@ func (c *Client) ListOrders(ctx context.Context) ([]Order, error) {
 	err := c.do(ctx, http.MethodGet, "/orders", nil, &orders)
 	return orders, err
 }
+
+// --- admin : utilisateurs (réservé au rôle admin) ---
+
+func (c *Client) ListUsers(ctx context.Context) ([]User, error) {
+	var users []User
+	err := c.do(ctx, http.MethodGet, "/admin/users", nil, &users)
+	return users, err
+}
+
+func (c *Client) CreateUser(ctx context.Context, email, password, role string, confirmed bool) (User, error) {
+	var user User
+	err := c.do(ctx, http.MethodPost, "/admin/users", map[string]any{
+		"email": email, "password": password, "role": role, "confirmed": confirmed,
+	}, &user)
+	return user, err
+}
+
+func (c *Client) SetUserRole(ctx context.Context, id int64, role string) (User, error) {
+	var user User
+	err := c.do(ctx, http.MethodPatch, fmt.Sprintf("/admin/users/%d", id),
+		map[string]string{"role": role}, &user)
+	return user, err
+}
+
+func (c *Client) ConfirmUser(ctx context.Context, id int64) (User, error) {
+	var user User
+	err := c.do(ctx, http.MethodPost, fmt.Sprintf("/admin/users/%d/confirm", id), nil, &user)
+	return user, err
+}
+
+func (c *Client) DeleteUser(ctx context.Context, id int64) error {
+	return c.do(ctx, http.MethodDelete, fmt.Sprintf("/admin/users/%d", id), nil, nil)
+}
