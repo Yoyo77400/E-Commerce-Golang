@@ -8,6 +8,7 @@ import (
 	"charm.land/huh/v2"
 
 	"github.com/yoyo77400/E-Commerce-Golang/internal/apiclient"
+	"github.com/yoyo77400/E-Commerce-Golang/internal/money"
 )
 
 // Résultat de toute action sur le panier : le serveur renvoie le panier complet à jour
@@ -127,7 +128,7 @@ func (m *Model) viewCart() string {
 			s += "  " + line + "\n"
 		}
 	}
-	s += "\n" + selectedStyle.Render("Total TTC : "+formatEuros(m.cart.TotalTTCCents)) + "\n"
+	s += "\n" + selectedStyle.Render("Total TTC : "+money.FormatEuros(m.cart.TotalTTCCents)) + "\n"
 	s += helpStyle.Render("Livraison gratuite")
 	s += m.renderMessages()
 	return s + helpStyle.Render("↑/↓ naviguer • +/- quantité • x retirer • p payer • échap menu")
@@ -135,13 +136,13 @@ func (m *Model) viewCart() string {
 
 func formatItemLine(item apiclient.CartItem) string {
 	subtotal := item.UnitPriceTTCCents * int64(item.Quantity)
-	return fmt.Sprintf("%-26s x%-3d %12s", item.Name, item.Quantity, formatEuros(subtotal))
+	return fmt.Sprintf("%-26s x%-3d %12s", item.Name, item.Quantity, money.FormatEuros(subtotal))
 }
 
 // ---------- Paiement ----------
 
 func (m *Model) openPayment() tea.Cmd {
-	return m.openForm("Paiement — "+formatEuros(m.cart.TotalTTCCents), screenCart, m.payCmd,
+	return m.openForm("Paiement — "+money.FormatEuros(m.cart.TotalTTCCents), screenCart, m.payCmd,
 		huh.NewInput().Title("Numéro de carte").Placeholder("16 chiffres").Value(&m.cardNumber),
 		huh.NewInput().Title("Date d'expiration").Placeholder("MM/AA").Value(&m.cardExpiry),
 		passwordField("CVC", &m.cardCVC),

@@ -64,7 +64,7 @@ func (m *Model) handleUsers(msg usersResultMsg) (tea.Model, tea.Cmd) {
 			fmt.Sprint(u.ID), u.Email, u.Role, confirmed, u.CreatedAt.Format("02/01/2006"),
 		})
 	}
-	m.table.SetRows(rows)
+	m.userTable.SetRows(rows)
 	return m, nil
 }
 
@@ -177,7 +177,7 @@ func (m *Model) updateUsers(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, m.openCreateUser()
 	}
 	if isKey && len(m.users) > 0 {
-		user := m.users[m.table.Cursor()]
+		user := m.users[m.userTable.Cursor()]
 		switch key.String() {
 		case "c":
 			m.info = ""
@@ -192,7 +192,7 @@ func (m *Model) updateUsers(msg tea.Msg) (tea.Model, tea.Cmd) {
 	}
 
 	var cmd tea.Cmd
-	m.table, cmd = m.table.Update(msg)
+	m.userTable, cmd = m.userTable.Update(msg)
 	return m, cmd
 }
 
@@ -201,7 +201,7 @@ func (m *Model) viewUsers() string {
 	if m.loading {
 		return s + m.spinner.View() + " Chargement…"
 	}
-	s += m.table.View() + "\n"
+	s += m.userTable.View() + "\n"
 	s += fmt.Sprintf("%d utilisateur(s)\n", len(m.users))
 	s += m.renderMessages()
 	return s + helpStyle.Render("↑/↓ naviguer • n nouveau • c confirmer • r changer de rôle • d supprimer • échap menu")

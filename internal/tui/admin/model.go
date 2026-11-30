@@ -46,9 +46,10 @@ type Model struct {
 	confirmDelete bool
 
 	users []apiclient.User
-	table table.Model
+	userTable table.Model
 
-	products []apiclient.Product
+	products     []apiclient.Product
+	productTable table.Model
 
 	user    apiclient.User
 	loading bool
@@ -60,7 +61,8 @@ type Model struct {
 func New(api *apiclient.Client) *Model {
 	return &Model{
 		api:     api,
-		table:   newUserTable(),
+		userTable:    newUserTable(),
+		productTable: newProductTable(),
 		spinner: spinner.New(spinner.WithSpinner(spinner.Dot), spinner.WithStyle(selectedStyle)),
 	}
 }

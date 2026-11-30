@@ -1,4 +1,4 @@
-package client
+package money
 
 import "testing"
 
@@ -20,12 +20,12 @@ func TestParseEuros(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got, err := parseEuros(tt.input)
+			got, err := ParseEuros(tt.input)
 			if (err != nil) != tt.wantErr {
-				t.Fatalf("parseEuros(%q) erreur = %v, erreur attendue = %v", tt.input, err, tt.wantErr)
+				t.Fatalf("ParseEuros(%q) erreur = %v, erreur attendue = %v", tt.input, err, tt.wantErr)
 			}
 			if got != tt.want {
-				t.Errorf("parseEuros(%q) = %d ; attendu %d", tt.input, got, tt.want)
+				t.Errorf("ParseEuros(%q) = %d ; attendu %d", tt.input, got, tt.want)
 			}
 		})
 	}
@@ -42,8 +42,8 @@ func TestFormatEuros(t *testing.T) {
 		{0, "0,00 €"},
 	}
 	for _, tt := range tests {
-		if got := formatEuros(tt.cents); got != tt.want {
-			t.Errorf("formatEuros(%d) = %q ; attendu %q", tt.cents, got, tt.want)
+		if got := FormatEuros(tt.cents); got != tt.want {
+			t.Errorf("FormatEuros(%d) = %q ; attendu %q", tt.cents, got, tt.want)
 		}
 	}
 }
@@ -58,8 +58,8 @@ func TestFormatVAT(t *testing.T) {
 		{550, "5.5 %"},
 	}
 	for _, tt := range tests {
-		if got := formatVAT(tt.basisPoints); got != tt.want {
-			t.Errorf("formatVAT(%d) = %q ; attendu %q", tt.basisPoints, got, tt.want)
+		if got := FormatVAT(tt.basisPoints); got != tt.want {
+			t.Errorf("FormatVAT(%d) = %q ; attendu %q", tt.basisPoints, got, tt.want)
 		}
 	}
 }
