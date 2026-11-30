@@ -107,3 +107,4 @@ Filtres de `GET /products` : `q`, `category`, `min_price`, `max_price`, `min_ttc
 
 ## Variables d'environnement
 
+| Variable | Rôle |
