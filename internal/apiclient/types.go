@@ -41,6 +41,7 @@ type Order struct {
 	Status        string     `json:"status"`
 	CancelReason  *string    `json:"cancel_reason"`
 	CreatedAt     time.Time  `json:"created_at"`
+	CustomerEmail string     `json:"customer_email"`
 	Items         []CartItem `json:"items"`
 	TotalTTCCents int64      `json:"total_ttc_cents"`
 }

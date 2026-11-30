@@ -17,15 +17,17 @@ const (
 	screenMenu     = "menu"
 	screenUsers    = "users"
 	screenProducts = "products"
+	screenOrders   = "orders"
 )
 
 const (
 	choiceUsers    = "Utilisateurs"
 	choiceProducts = "Produits"
+	choiceOrders   = "Commandes"
 	choiceLogout   = "Se déconnecter"
 )
 
-var menuChoices = []string{choiceUsers, choiceProducts, choiceLogout}
+var menuChoices = []string{choiceUsers, choiceProducts, choiceOrders, choiceLogout}
 
 type Model struct {
 	api    *apiclient.Client
@@ -52,6 +54,10 @@ type Model struct {
 	productTable  table.Model
 	productInputs productInputs
 
+	orders       []apiclient.Order
+	orderTable   table.Model
+	cancelReason string
+
 	user    apiclient.User
 	loading bool
 	spinner spinner.Model
@@ -64,6 +70,7 @@ func New(api *apiclient.Client) *Model {
 		api:          api,
 		userTable:    newUserTable(),
 		productTable: newProductTable(),
+		orderTable:   newOrderTable(),
 		spinner:      spinner.New(spinner.WithSpinner(spinner.Dot), spinner.WithStyle(selectedStyle)),
 	}
 }
@@ -104,6 +111,10 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m.handleProducts(msg)
 	case productActionMsg:
 		return m.handleProductAction(msg)
+	case ordersResultMsg:
+		return m.handleOrders(msg)
+	case orderActionMsg:
+		return m.handleOrderAction(msg)
 	case logoutResultMsg:
 		m.user = apiclient.User{}
 		m.info = "Déconnecté."
@@ -119,6 +130,8 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m.updateUsers(msg)
 	case screenProducts:
 		return m.updateProducts(msg)
+	case screenOrders:
+		return m.updateOrders(msg)
 	}
 	return m, nil
 }
@@ -134,6 +147,8 @@ func (m *Model) View() tea.View {
 		content = m.viewUsers()
 	case screenProducts:
 		content = m.viewProducts()
+	case screenOrders:
+		content = m.viewOrders()
 	}
 
 	view := tea.NewView(appStyle.Render(content))
@@ -204,6 +219,8 @@ func (m *Model) updateMenu(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, m.openUsers()
 		case choiceProducts:
 			return m, m.openProducts()
+		case choiceOrders:
+			return m, m.openOrders()
 		case choiceLogout:
 			return m, m.logoutCmd()
 		}

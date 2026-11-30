@@ -281,3 +281,18 @@ func (c *Client) UpdateProduct(ctx context.Context, reference string, in Product
 func (c *Client) DeleteProduct(ctx context.Context, reference string) error {
 	return c.do(ctx, http.MethodDelete, "/admin/products/"+reference, nil, nil)
 }
+
+// --- admin : commandes (réservé au rôle admin) ---
+
+func (c *Client) ListAllOrders(ctx context.Context) ([]Order, error) {
+	var orders []Order
+	err := c.do(ctx, http.MethodGet, "/admin/orders", nil, &orders)
+	return orders, err
+}
+
+// Le serveur vérifie la transition (paid -> shipping -> delivered, ou cancelled).
+// cancelReason est obligatoire pour une annulation, ignoré sinon.
+func (c *Client) UpdateOrderStatus(ctx context.Context, reference, status, cancelReason string) error {
+	return c.do(ctx, http.MethodPatch, "/admin/orders/"+reference,
+		map[string]string{"status": status, "cancel_reason": cancelReason}, nil)
+}
