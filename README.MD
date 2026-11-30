@@ -13,3 +13,4 @@ Boutique en ligne en Go : une API REST, une interface terminal client et une int
 ## Architecture
 
 ```
+cmd/
