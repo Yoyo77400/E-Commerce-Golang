@@ -60,3 +60,4 @@ Sans Docker : `go run ./cmd/client -api http://localhost:8080` (idem `./cmd/admi
 
 Créé au démarrage du serveur à partir de `ADMIN_EMAIL` (défaut `admin@esgi.fr`) et `ADMIN_PASSWORD`.
 
+### Utilisateur
