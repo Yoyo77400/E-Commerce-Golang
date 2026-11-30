@@ -19,3 +19,4 @@ cmd/
   admin/        TUI admin
   sshserver/    TUI client et admin via SSH (:2222)
 internal/
+  api/          handlers HTTP, authentification par jeton
