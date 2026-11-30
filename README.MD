@@ -68,3 +68,4 @@ Depuis la TUI client : Inscription, puis Confirmer le compte avec le code reçu,
 curl -X POST localhost:8080/auth/register -d '{"email":"user@test.fr","password":"motdepasse"}'
 docker compose logs server | grep MAIL
 curl -X POST localhost:8080/auth/confirm -d '{"code":"<CODE>"}'
+curl -X POST localhost:8080/auth/login -d '{"email":"user@test.fr","password":"motdepasse"}'
