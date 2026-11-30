@@ -48,3 +48,4 @@ Définir `POSTGRES_PASSWORD` et `ADMIN_PASSWORD` dans `.env`. API sur `http://lo
 ```bash
 docker compose run --rm client
 docker compose run --rm admin
+ssh -p 2222 client@localhost
