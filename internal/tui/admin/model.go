@@ -57,6 +57,8 @@ type Model struct {
 	orders       []apiclient.Order
 	orderTable   table.Model
 	cancelReason string
+	orderEmail   string
+	orderItems   string
 
 	user    apiclient.User
 	loading bool

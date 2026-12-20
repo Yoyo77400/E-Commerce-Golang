@@ -56,6 +56,31 @@ func (a *API) listAllOrders(w http.ResponseWriter, r *http.Request, _ store.User
 	writeOrders(w, orders)
 }
 
+// POST /admin/orders {"customer_email", "items": [{"product_reference", "quantity"}]}
+// Crée une commande en attente pour le compte d'un client et renvoie sa référence.
+func (a *API) createOrder(w http.ResponseWriter, r *http.Request, _ store.User) {
+	var in store.OrderInput
+	if !readJSON(w, r, &in) {
+		return
+	}
+	in.CustomerEmail = normalizeEmail(in.CustomerEmail)
+	if err := in.Validate(); err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+
+	reference, err := a.store.CreateOrder(r.Context(), in)
+	if errors.Is(err, store.ErrNotFound) {
+		writeError(w, http.StatusNotFound, "customer or product not found")
+		return
+	}
+	if err != nil {
+		writeInternalError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusCreated, map[string]string{"reference": reference})
+}
+
 // PATCH /admin/orders/{reference} {"status", "cancel_reason"}
 // Le motif n'est obligatoire (et enregistré) que pour une annulation.
 func (a *API) updateOrderStatus(w http.ResponseWriter, r *http.Request, _ store.User) {

@@ -290,6 +290,16 @@ func (c *Client) ListAllOrders(ctx context.Context) ([]Order, error) {
 	return orders, err
 }
 
+// Crée une commande en attente pour le compte d'un client et renvoie sa référence.
+func (c *Client) CreateOrder(ctx context.Context, customerEmail string, items []OrderItemInput) (string, error) {
+	var out struct {
+		Reference string `json:"reference"`
+	}
+	err := c.do(ctx, http.MethodPost, "/admin/orders",
+		map[string]any{"customer_email": customerEmail, "items": items}, &out)
+	return out.Reference, err
+}
+
 // Le serveur vérifie la transition (paid -> shipping -> delivered, ou cancelled).
 // cancelReason est obligatoire pour une annulation, ignoré sinon.
 func (c *Client) UpdateOrderStatus(ctx context.Context, reference, status, cancelReason string) error {
