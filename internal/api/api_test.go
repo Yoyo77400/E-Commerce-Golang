@@ -201,6 +201,7 @@ func TestProtectedRoutesRequireToken(t *testing.T) {
 		{http.MethodGet, "/admin/users"},
 		{http.MethodPost, "/admin/products"},
 		{http.MethodPatch, "/admin/orders/CMD-ABCDEF"},
+		{http.MethodPost, "/admin/orders"},
 	}
 	for _, route := range routes {
 		for _, header := range []string{"", "Token abc"} {
