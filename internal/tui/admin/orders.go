@@ -2,7 +2,10 @@ package admin
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"strconv"
+	"strings"
 
 	"charm.land/bubbles/v2/table"
 	tea "charm.land/bubbletea/v2"
@@ -20,6 +23,7 @@ const (
 
 // Mêmes libellés que la TUI client (tui/client/orders.go)
 var statusLabels = map[string]string{
+	"pending":   "En attente",
 	"paid":      "Payée",
 	"shipping":  "En cours de livraison",
 	"delivered": "Livrée",
@@ -79,6 +83,7 @@ func (m *Model) handleOrders(msg ordersResultMsg) (tea.Model, tea.Cmd) {
 
 // Statuts envoyés au serveur (mêmes valeurs que store.Order*)
 const (
+	statusPaid      = "paid"
 	statusShipping  = "shipping"
 	statusDelivered = "delivered"
 	statusCancelled = "cancelled"
@@ -107,6 +112,57 @@ func (m *Model) openCancelOrder(reference string) tea.Cmd {
 	)
 }
 
+// Lit la saisie "PDT-ABC123:2, PDT-DEF456" : une référence par produit,
+// suivie de ":quantité" (1 si absente).
+func parseOrderItems(s string) ([]apiclient.OrderItemInput, error) {
+	items := []apiclient.OrderItemInput{}
+	for _, part := range strings.Split(s, ",") {
+		part = strings.TrimSpace(part)
+		if part == "" {
+			continue
+		}
+		reference, rawQuantity, hasQuantity := strings.Cut(part, ":")
+		quantity := 1
+		if hasQuantity {
+			var err error
+			quantity, err = strconv.Atoi(strings.TrimSpace(rawQuantity))
+			if err != nil || quantity < 1 {
+				return nil, errors.New("quantité invalide pour " + reference)
+			}
+		}
+		items = append(items, apiclient.OrderItemInput{ProductReference: strings.TrimSpace(reference), Quantity: quantity})
+	}
+	if len(items) == 0 {
+		return nil, errors.New("au moins un produit (exemple : PDT-ABC123:2)")
+	}
+	return items, nil
+}
+
+// Création d'une commande pour le compte d'un client : son email et les produits
+func (m *Model) openCreateOrder() tea.Cmd {
+	m.orderEmail, m.orderItems = "", ""
+	return m.openForm("Nouvelle commande", screenOrders, m.createOrderCmd,
+		huh.NewInput().Title("Email du client").Value(&m.orderEmail).Validate(huh.ValidateNotEmpty()),
+		huh.NewInput().Title("Produits (REF:quantité, séparés par des virgules)").Value(&m.orderItems).
+			Validate(func(s string) error {
+				_, err := parseOrderItems(s)
+				return err
+			}),
+	)
+}
+
+func (m *Model) createOrderCmd() tea.Cmd {
+	api, email, rawItems := m.api, m.orderEmail, m.orderItems
+	return func() tea.Msg {
+		items, err := parseOrderItems(rawItems)
+		if err != nil {
+			return orderActionMsg{err: err}
+		}
+		reference, err := api.CreateOrder(context.Background(), email, items)
+		return orderActionMsg{info: reference + " a été créée.", err: err}
+	}
+}
+
 // Succès : on recharge la liste. Erreur : on l'affiche sur la liste, sans recharger.
 func (m *Model) handleOrderAction(msg orderActionMsg) (tea.Model, tea.Cmd) {
 	if msg.err != nil {
@@ -131,9 +187,16 @@ func (m *Model) updateOrders(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.err, m.info = nil, ""
 		return m, nil
 	}
+	if isKey && key.String() == "n" {
+		m.info = ""
+		return m, m.openCreateOrder()
+	}
 	if isKey && len(m.orders) > 0 {
 		reference := m.orders[m.orderTable.Cursor()].Reference
 		switch key.String() {
+		case "p":
+			m.info = ""
+			return m, m.startLoading(m.setOrderStatusCmd(reference, statusPaid, ""))
 		case "x":
 			m.info = ""
 			return m, m.startLoading(m.setOrderStatusCmd(reference, statusShipping, ""))
@@ -162,7 +225,7 @@ func (m *Model) viewOrders() string {
 		s += orderDetail(m.orders[m.orderTable.Cursor()])
 	}
 	s += m.renderMessages()
-	return s + helpStyle.Render("↑/↓ naviguer • x expédier • l livrer • a annuler • échap menu")
+	return s + helpStyle.Render("↑/↓ naviguer • n nouvelle • p payée • x expédier • l livrer • a annuler • échap menu")
 }
 
 // Produits de la commande sélectionnée, et motif si elle est annulée

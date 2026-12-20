@@ -132,7 +132,7 @@ Routes connectées : en-tête `Authorization: Bearer <token>`.
 | Connecté | `POST /auth/logout`, `GET /me`, `GET /orders` |
 | Connecté | `GET /cart`, `POST /cart/items`, `PATCH /cart/items/{reference}`, `DELETE /cart/items/{reference}`, `POST /cart/pay` |
 | Admin | `POST /admin/products`, `PUT /admin/products/{reference}`, `DELETE /admin/products/{reference}` |
-| Admin | `GET /admin/orders`, `PATCH /admin/orders/{reference}` |
+| Admin | `GET /admin/orders`, `POST /admin/orders`, `PATCH /admin/orders/{reference}` |
 | Admin | `GET /admin/users`, `GET /admin/users/{id}`, `POST /admin/users`, `PATCH /admin/users/{id}`, `DELETE /admin/users/{id}`, `POST /admin/users/{id}/confirm` |
 
 Filtres de `GET /products` : `q`, `category`, `min_price`, `max_price`, `min_ttc`, `max_ttc` (en centimes).
@@ -143,7 +143,8 @@ Filtres de `GET /products` : `q`, `category`, `min_price`, `max_price`, `min_ttc
 - Durée de validité : session 24 h, code de confirmation 24 h, code de réinitialisation 30 min.
 - Panier : un seul ouvert par utilisateur, quantité de 1 à 100 par produit.
 - Paiement simulé : carte 16 chiffres, expiration `MM/AA`, CVC 3 chiffres.
-- Commande : `paid -> shipping -> delivered`, annulation depuis `paid` ou `shipping` avec motif obligatoire.
+- Commande : `pending -> paid -> shipping -> delivered`, annulation avant la livraison avec motif obligatoire.
+- Un admin peut créer une commande pour un client (touche `n` dans l'écran Commandes) : elle démarre en attente (`pending`).
 - Un produit présent dans un panier ou une commande ne peut pas être supprimé.
 
 ## Variables d'environnement

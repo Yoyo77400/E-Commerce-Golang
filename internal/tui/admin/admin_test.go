@@ -98,3 +98,23 @@ func TestLoginAcceptsAdmin(t *testing.T) {
 		t.Errorf("loginCmd = %+v ; attendu un admin connecté sans erreur", msg)
 	}
 }
+
+func TestParseOrderItems(t *testing.T) {
+	got, err := parseOrderItems("PDT-ABCDEF:2, PDT-GHIJKL")
+	if err != nil {
+		t.Fatalf("erreur inattendue : %v", err)
+	}
+	want := []apiclient.OrderItemInput{
+		{ProductReference: "PDT-ABCDEF", Quantity: 2},
+		{ProductReference: "PDT-GHIJKL", Quantity: 1},
+	}
+	if len(got) != len(want) || got[0] != want[0] || got[1] != want[1] {
+		t.Errorf("parseOrderItems = %v ; attendu %v", got, want)
+	}
+
+	for _, input := range []string{"", " , ", "PDT-ABCDEF:0", "PDT-ABCDEF:abc"} {
+		if _, err := parseOrderItems(input); err == nil {
+			t.Errorf("parseOrderItems(%q) : une erreur était attendue", input)
+		}
+	}
+}

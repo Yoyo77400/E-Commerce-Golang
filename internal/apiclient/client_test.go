@@ -153,6 +153,12 @@ func TestRoutes(t *testing.T) {
 			http.MethodDelete, "/cart/items/PDT-ABCDEF", nil},
 		{"ListOrders", func(c *Client) error { _, err := c.ListOrders(ctx); return err },
 			http.MethodGet, "/orders", nil},
+		{"CreateOrder", func(c *Client) error {
+			_, err := c.CreateOrder(ctx, "a@b.fr", []OrderItemInput{{ProductReference: "PDT-ABCDEF", Quantity: 2}})
+			return err
+		},
+			http.MethodPost, "/admin/orders", map[string]any{"customer_email": "a@b.fr",
+				"items": []any{map[string]any{"product_reference": "PDT-ABCDEF", "quantity": float64(2)}}}},
 		{"ListUsers", func(c *Client) error { _, err := c.ListUsers(ctx); return err },
 			http.MethodGet, "/admin/users", nil},
 		{"CreateUser", func(c *Client) error { _, err := c.CreateUser(ctx, "a@b.fr", "motdepasse", "admin", true); return err },

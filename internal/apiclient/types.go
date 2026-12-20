@@ -46,6 +46,12 @@ type Order struct {
 	TotalTTCCents int64      `json:"total_ttc_cents"`
 }
 
+// Une ligne de POST /admin/orders
+type OrderItemInput struct {
+	ProductReference string `json:"product_reference"`
+	Quantity         int    `json:"quantity"`
+}
+
 // Corps de POST /admin/products et PUT /admin/products/{reference}
 type ProductInput struct {
 	Name        string `json:"name"`
