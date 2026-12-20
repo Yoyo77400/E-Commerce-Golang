@@ -10,6 +10,9 @@ func TestCanChangeOrderStatus(t *testing.T) {
 		from, to string
 		want     bool
 	}{
+		{OrderPending, OrderPaid, true},
+		{OrderPending, OrderCancelled, true},
+		{OrderPending, OrderShipping, false}, // il faut d'abord payer
 		{OrderPaid, OrderShipping, true},
 		{OrderPaid, OrderCancelled, true},
 		{OrderShipping, OrderDelivered, true},
@@ -52,6 +55,27 @@ func TestPaymentInputValidate(t *testing.T) {
 		{"date mal formée", PaymentInput{"4242424242424242", "2030-01", "123"}, true},
 		{"carte expirée", PaymentInput{"4242424242424242", past, "123"}, true},
 		{"cvc invalide", PaymentInput{"4242424242424242", future, "12"}, true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if err := tt.input.Validate(); (err != nil) != tt.wantErr {
+				t.Errorf("Validate() erreur = %v ; erreur attendue = %v", err, tt.wantErr)
+			}
+		})
+	}
+}
+
+func TestOrderInputValidate(t *testing.T) {
+	item := AddCartItemInput{ProductReference: "PDT-ABCDEF", Quantity: 2}
+	tests := []struct {
+		name    string
+		input   OrderInput
+		wantErr bool
+	}{
+		{"valide", OrderInput{CustomerEmail: "a@b.fr", Items: []AddCartItemInput{item}}, false},
+		{"email vide", OrderInput{Items: []AddCartItemInput{item}}, true},
+		{"aucun produit", OrderInput{CustomerEmail: "a@b.fr"}, true},
+		{"quantité invalide", OrderInput{CustomerEmail: "a@b.fr", Items: []AddCartItemInput{{ProductReference: "PDT-ABCDEF"}}}, true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

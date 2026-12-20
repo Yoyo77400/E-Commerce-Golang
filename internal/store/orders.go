@@ -16,6 +16,7 @@ var (
 
 // Statuts d'une commande (même liste que le CHECK de schema.sql)
 const (
+	OrderPending   = "pending"
 	OrderPaid      = "paid"
 	OrderShipping  = "shipping"
 	OrderDelivered = "delivered"
@@ -25,6 +26,7 @@ const (
 // Changements de statut autorisés pour l'admin.
 // delivered et cancelled n'ont pas d'entrée : ce sont des statuts définitifs.
 var orderTransitions = map[string][]string{
+	OrderPending:  {OrderPaid, OrderCancelled},
 	OrderPaid:     {OrderShipping, OrderCancelled},
 	OrderShipping: {OrderDelivered, OrderCancelled},
 }
@@ -139,6 +141,86 @@ func (s *Store) PayCart(ctx context.Context, userID int64, in PaymentInput) (str
 
 	if err := tx.Commit(); err != nil {
 		return "", fmt.Errorf("commit payment: %w", err)
+	}
+	return reference, nil
+}
+
+// Commande créée par un admin pour le compte d'un client
+type OrderInput struct {
+	CustomerEmail string             `json:"customer_email"`
+	Items         []AddCartItemInput `json:"items"`
+}
+
+func (in OrderInput) Validate() error {
+	if in.CustomerEmail == "" {
+		return errors.New("l'email du client est obligatoire")
+	}
+	if len(in.Items) == 0 {
+		return errors.New("la commande doit contenir au moins un produit")
+	}
+	for _, item := range in.Items {
+		if err := item.Validate(); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// Crée une commande en attente pour un client, sans passer par un panier.
+// Les prix et la TVA sont figés comme pour un paiement. Renvoie la référence de la commande.
+// ErrNotFound si le client ou l'un des produits n'existe pas.
+func (s *Store) CreateOrder(ctx context.Context, in OrderInput) (string, error) {
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return "", fmt.Errorf("begin order: %w", err)
+	}
+	defer tx.Rollback()
+
+	var userID int64
+	err = tx.QueryRowContext(ctx, `SELECT id FROM users WHERE email = $1`, in.CustomerEmail).Scan(&userID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", ErrNotFound
+	}
+	if err != nil {
+		return "", fmt.Errorf("find customer: %w", err)
+	}
+
+	reference := GenerateUniqueReferenceID(PrefixOrder)
+	var orderID int64
+	err = tx.QueryRowContext(ctx,
+		`INSERT INTO orders (reference, user_id, status) VALUES ($1, $2, 'pending') RETURNING id`,
+		reference, userID,
+	).Scan(&orderID)
+	if err != nil {
+		return "", fmt.Errorf("create order: %w", err)
+	}
+
+	for _, item := range in.Items {
+		// INSERT ... SELECT : 0 ligne si le produit n'existe pas.
+		// ON CONFLICT : le même produit cité deux fois, on additionne les quantités.
+		result, err := tx.ExecContext(ctx,
+			`INSERT INTO order_items (order_id, product_id, quantity, unit_price_cents, vat_rate_bp)
+			SELECT $1, p.id, $3, p.price_cents, p.vat_rate_bp
+			FROM products p
+			WHERE p.reference = $2
+			ON CONFLICT (order_id, product_id)
+			DO UPDATE SET quantity = order_items.quantity + EXCLUDED.quantity`,
+			orderID, item.ProductReference, item.Quantity,
+		)
+		if err != nil {
+			return "", fmt.Errorf("add order item: %w", err)
+		}
+		added, err := result.RowsAffected()
+		if err != nil {
+			return "", fmt.Errorf("count order items: %w", err)
+		}
+		if added == 0 {
+			return "", ErrNotFound
+		}
+	}
+
+	if err := tx.Commit(); err != nil {
+		return "", fmt.Errorf("commit order: %w", err)
 	}
 	return reference, nil
 }
